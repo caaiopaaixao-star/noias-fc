@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noias FC — Pedido de Uniforme</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0a0a0a;
+    color: #f0f0f0;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+    border-bottom: 2px solid #c9a84c;
+    padding: 24px 16px 20px;
+    text-align: center;
+  }
+
+  header img.escudo {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #c9a84c;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  header p {
+    font-size: 12px;
+    color: #888;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  .valor-badge {
+    display: inline-block;
+    background: #c9a84c;
+    color: #0a0a0a;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+  }
+
+  /* Uniforme preview */
+  .uniforme-preview {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .uniforme-preview h3 {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .kit-info {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    font-size: 13px;
+    color: #aaa;
+  }
+
+  .kit-info span { color: #c9a84c; font-weight: 600; }
+
+  /* Números ocupados */
+  .numeros-section {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  .numeros-section h3 {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .numeros-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .num-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .num-livre { background: #1e1e1e; border: 1px solid #333; color: #555; }
+  .num-ocupado { background: #3d1a1a; border: 1px solid #8b2020; color: #e05555; }
+  .num-meu { background: #1a3d1a; border: 1px solid #2a8b2a; color: #55e055; }
+
+  /* Pedidos feitos */
+  .pedidos-section {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  .pedidos-section h3 {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .pedido-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #1e1e1e;
+  }
+
+  .pedido-item:last-child { border-bottom: none; }
+
+  .pedido-numero {
+    width: 36px;
+    height: 36px;
+    background: #c9a84c;
+    color: #0a0a0a;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .pedido-info { flex: 1; }
+  .pedido-nome { font-weight: 600; font-size: 14px; color: #f0f0f0; }
+  .pedido-detalhe { font-size: 12px; color: #666; margin-top: 2px; }
+
+  .empty-msg {
+    text-align: center;
+    color: #444;
+    font-size: 13px;
+    padding: 16px 0;
+  }
+
+  /* Formulário */
+  .form-section {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 20px 16px;
+  }
+
+  .form-section h3 {
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: #f0f0f0;
+    font-size: 15px;
+    padding: 12px 14px;
+    appearance: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  select:focus, input[type="number"]:focus {
+    border-color: #c9a84c;
+  }
+
+  .tamanhos-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .tam-btn {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: #888;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .tam-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+  .tam-btn.selected { background: #c9a84c; border-color: #c9a84c; color: #0a0a0a; }
+
+  .numero-input-wrap {
+    position: relative;
+  }
+
+  .numero-status {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .numero-status.livre { color: #55e055; }
+  .numero-status.ocupado { color: #e05555; }
+
+  .btn-submit {
+    width: 100%;
+    background: #c9a84c;
+    color: #0a0a0a;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+
+  .btn-submit:hover { opacity: 0.85; }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .msg {
+    text-align: center;
+    font-size: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .msg.success { background: #1a3d1a; color: #55e055; display: block; }
+  .msg.error { background: #3d1a1a; color: #e05555; display: block; }
+
+  .loading { color: #666; font-size: 13px; text-align: center; padding: 8px; }
+
+  .ja-fez {
+    background: #1a2a1a;
+    border: 1px solid #2a5a2a;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .ja-fez p { color: #55e055; font-size: 14px; font-weight: 600; }
+  .ja-fez small { color: #666; font-size: 12px; }
+
+  .btn-editar {
+    background: transparent;
+    border: 1px solid #c9a84c;
+    color: #c9a84c;
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div style="font-size: 60px; margin-bottom: 8px;">💀</div>
+  <h1>Noias F.C.</h1>
+  <p>Futeresenha · Pedido de Uniforme</p>
+  <div class="valor-badge">Kit completo: R$ 130,00</div>
+</header>
+
+<div class="container">
+
+  <!-- Info kit -->
+  <div class="uniforme-preview">
+    <h3>O que inclui</h3>
+    <div class="kit-info">
+      <div>👕 Camisa<br><span>+ número</span></div>
+      <div>🩳 Calção<br><span>+ número</span></div>
+      <div>🧦 Meião<br><span>preto</span></div>
+    </div>
+  </div>
+
+  <!-- Números -->
+  <div class="numeros-section">
+    <h3>Números de camisa</h3>
+    <div class="numeros-grid" id="numerosGrid">
+      <div class="loading">Carregando...</div>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:12px;font-size:11px;color:#555;">
+      <span>🟢 Meu número</span>
+      <span style="color:#8b2020">🔴 Ocupado</span>
+      <span>⬜ Livre</span>
+    </div>
+  </div>
+
+  <!-- Pedidos feitos -->
+  <div class="pedidos-section">
+    <h3>Pedidos realizados</h3>
+    <div id="pedidosList"><div class="empty-msg">Nenhum pedido ainda</div></div>
+  </div>
+
+  <!-- Formulário -->
+  <div class="form-section">
+    <h3>Fazer meu pedido</h3>
+
+    <div class="ja-fez" id="jaFezMsg">
+      <p id="jaFezTexto"></p>
+      <small>Seu pedido já foi registrado</small><br>
+      <button class="btn-editar" onclick="editarPedido()">Alterar pedido</button>
+    </div>
+
+    <div id="formContent">
+      <div class="form-group">
+        <label>Seu nome</label>
+        <select id="jogador">
+          <option value="">Selecione seu nome</option>
+          <option>CG</option>
+          <option>CP</option>
+          <option>Dior</option>
+          <option>Gui</option>
+          <option>JP</option>
+          <option>Leme</option>
+          <option>Luisinho</option>
+          <option>Nobru</option>
+          <option>Salomão</option>
+          <option>Saulo</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Número da camisa</label>
+        <div class="numero-input-wrap">
+          <input type="number" id="numeroCamisa" min="1" max="99" placeholder="Ex: 10" oninput="verificarNumero()">
+          <span class="numero-status" id="numeroStatus"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tamanho da camisa</label>
+        <div class="tamanhos-grid" id="tamanhosCamisa">
+          <div class="tam-btn" onclick="selecionarTam(this,'camisa')">P</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'camisa')">M</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'camisa')">G</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'camisa')">GG</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'camisa')">XGG</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tamanho do calção</label>
+        <div class="tamanhos-grid" id="tamanhosCalcao">
+          <div class="tam-btn" onclick="selecionarTam(this,'calcao')">P</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'calcao')">M</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'calcao')">G</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'calcao')">GG</div>
+          <div class="tam-btn" onclick="selecionarTam(this,'calcao')">XGG</div>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btnSubmit" onclick="enviarPedido()">Confirmar pedido</button>
+      <div class="msg" id="msgBox"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://nvgzspwfyobxzjjgydns.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52Z3pzcHdmeW9ieHpqamd5ZG5zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNDA3MjcsImV4cCI6MjA5NzgxNjcyN30.24MELWQ_XIaPrSfqBxrWGbsXyicmfHdL6J-64XtLwho';
+
+  let numerosOcupados = {};
+  let tamanho_camisa = '';
+  let tamanho_calcao = '';
+  let meuJogador = localStorage.getItem('noias_jogador') || '';
+  let meuPedidoId = localStorage.getItem('noias_pedido_id') || '';
+
+  async function api(method, path, body) {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+      method,
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': method === 'POST' ? 'return=representation' : ''
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok && res.status !== 204) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Erro ' + res.status);
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  async function carregarDados() {
+    try {
+      const pedidos = await api('GET', 'pedidos?select=*&order=numero_camisa');
+      numerosOcupados = {};
+      pedidos.forEach(p => { numerosOcupados[p.numero_camisa] = p; });
+      renderNumeros();
+      renderPedidos(pedidos);
+      verificarMeuPedido(pedidos);
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  function renderNumeros() {
+    const grid = document.getElementById('numerosGrid');
+    const nums = Array.from({length: 30}, (_, i) => i + 1);
+    grid.innerHTML = nums.map(n => {
+      const pedido = numerosOcupados[n];
+      if (!pedido) return `<div class="num-badge num-livre">${n}</div>`;
+      const meu = meuJogador && pedido.jogador === meuJogador;
+      return `<div class="num-badge ${meu ? 'num-meu' : 'num-ocupado'}" title="${pedido.jogador}">${n}</div>`;
+    }).join('');
+  }
+
+  function renderPedidos(pedidos) {
+    const list = document.getElementById('pedidosList');
+    if (!pedidos.length) {
+      list.innerHTML = '<div class="empty-msg">Nenhum pedido ainda — seja o primeiro!</div>';
+      return;
+    }
+    list.innerHTML = pedidos.map(p => `
+      <div class="pedido-item">
+        <div class="pedido-numero">${p.numero_camisa}</div>
+        <div class="pedido-info">
+          <div class="pedido-nome">${p.jogador}</div>
+          <div class="pedido-detalhe">Camisa ${p.tamanho_camisa} · Calção ${p.tamanho_calcao}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function verificarMeuPedido(pedidos) {
+    if (!meuJogador) return;
+    const meu = pedidos.find(p => p.jogador === meuJogador);
+    if (meu) {
+      meuPedidoId = meu.id;
+      localStorage.setItem('noias_pedido_id', meu.id);
+      localStorage.setItem('noias_jogador', meu.jogador);
+      document.getElementById('jaFezMsg').style.display = 'block';
+      document.getElementById('jaFezTexto').textContent =
+        `${meu.jogador} · #${meu.numero_camisa} · Camisa ${meu.tamanho_camisa} · Calção ${meu.tamanho_calcao}`;
+      document.getElementById('formContent').style.display = 'none';
+    }
+  }
+
+  function editarPedido() {
+    document.getElementById('jaFezMsg').style.display = 'none';
+    document.getElementById('formContent').style.display = 'block';
+    if (meuJogador) document.getElementById('jogador').value = meuJogador;
+  }
+
+  function selecionarTam(el, tipo) {
+    const container = tipo === 'camisa' ? 'tamanhosCamisa' : 'tamanhosCalcao';
+    document.querySelectorAll('#' + container + ' .tam-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    if (tipo === 'camisa') tamanho_camisa = el.textContent;
+    else tamanho_calcao = el.textContent;
+  }
+
+  function verificarNumero() {
+    const n = parseInt(document.getElementById('numeroCamisa').value);
+    const status = document.getElementById('numeroStatus');
+    if (!n || n < 1 || n > 99) { status.textContent = ''; return; }
+    const ocupado = numerosOcupados[n];
+    if (ocupado && ocupado.jogador !== meuJogador) {
+      status.textContent = `Ocupado por ${ocupado.jogador}`;
+      status.className = 'numero-status ocupado';
+    } else {
+      status.textContent = 'Disponível ✓';
+      status.className = 'numero-status livre';
+    }
+  }
+
+  async function enviarPedido() {
+    const jogador = document.getElementById('jogador').value;
+    const numero = parseInt(document.getElementById('numeroCamisa').value);
+    const msg = document.getElementById('msgBox');
+    msg.className = 'msg';
+
+    if (!jogador) return showMsg('Selecione seu nome', 'error');
+    if (!numero || numero < 1 || numero > 99) return showMsg('Digite um número válido (1-99)', 'error');
+    if (!tamanho_camisa) return showMsg('Selecione o tamanho da camisa', 'error');
+    if (!tamanho_calcao) return showMsg('Selecione o tamanho do calção', 'error');
+
+    const ocupado = numerosOcupados[numero];
+    if (ocupado && ocupado.jogador !== jogador) {
+      return showMsg(`Número ${numero} já está com ${ocupado.jogador}`, 'error');
+    }
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    try {
+      // Se jogador já tem pedido, deleta e recria
+      const jaExiste = Object.values(numerosOcupados).find(p => p.jogador === jogador);
+      if (jaExiste) {
+        await api('DELETE', `pedidos?id=eq.${jaExiste.id}`);
+      }
+
+      await api('POST', 'pedidos', { jogador, numero_camisa: numero, tamanho_camisa, tamanho_calcao });
+
+      localStorage.setItem('noias_jogador', jogador);
+      meuJogador = jogador;
+
+      showMsg('Pedido confirmado! ✓', 'success');
+      setTimeout(() => { carregarDados(); btn.disabled = false; btn.textContent = 'Confirmar pedido'; }, 1200);
+    } catch(e) {
+      showMsg(e.message.includes('unique') ? `Número ${numero} acabou de ser ocupado!` : 'Erro ao salvar. Tente novamente.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Confirmar pedido';
+      carregarDados();
+    }
+  }
+
+  function showMsg(text, type) {
+    const msg = document.getElementById('msgBox');
+    msg.textContent = text;
+    msg.className = 'msg ' + type;
+  }
+
+  // Atualiza a cada 10 segundos automaticamente
+  carregarDados();
+  setInterval(carregarDados, 10000);
+</script>
+</body>
+</html>
